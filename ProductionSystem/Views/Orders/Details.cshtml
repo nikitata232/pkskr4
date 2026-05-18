@@ -1,0 +1,92 @@
+@model ProductionSystem.Models.WorkOrder
+@{
+    ViewData["Title"] = $"Заказ #{Model.Id}";
+    var statusLabels = new Dictionary<string, string>
+    {
+        ["Pending"] = "Ожидает",
+        ["InProgress"] = "В производстве",
+        ["Completed"] = "Завершён",
+        ["Cancelled"] = "Отменён"
+    };
+    var statusColors = new Dictionary<string, string>
+    {
+        ["Pending"] = "secondary",
+        ["InProgress"] = "primary",
+        ["Completed"] = "success",
+        ["Cancelled"] = "danger"
+    };
+}
+
+<a href="/Orders" class="btn btn-outline-secondary mb-3">
+    <i class="bi bi-arrow-left"></i> К списку заказов
+</a>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Заказ #@Model.Id</h5>
+        <span class="badge bg-@statusColors.GetValueOrDefault(Model.Status, "secondary") fs-6">
+            @statusLabels.GetValueOrDefault(Model.Status, Model.Status)
+        </span>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="text-muted small">Продукт</div>
+                <div class="fw-bold">@Model.Product?.Name</div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-muted small">Количество</div>
+                <div class="fw-bold">@Model.Quantity шт.</div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-muted small">Производственная линия</div>
+                <div class="fw-bold">@(Model.ProductionLine?.Name ?? "Не назначена")</div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-muted small">Дата начала</div>
+                <div>@Model.StartDate.ToString("dd.MM.yyyy HH:mm")</div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-muted small">Плановое завершение</div>
+                <div>@Model.EstimatedEndDate.ToString("dd.MM.yyyy HH:mm")</div>
+            </div>
+            <div class="col-md-4">
+                <div class="text-muted small">Расчётное время</div>
+                @{
+                    var duration = Model.EstimatedEndDate - Model.StartDate;
+                }
+                <div>@((int)duration.TotalMinutes) мин (@duration.Hours ч @duration.Minutes мин)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.Product?.ProductMaterials.Any() == true)
+{
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h6 class="mb-0"><i class="bi bi-box-seam"></i> Необходимые материалы</h6>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Материал</th>
+                        <th>На единицу</th>
+                        <th>Итого</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var pm in Model.Product.ProductMaterials)
+                    {
+                        <tr>
+                            <td>@pm.Material?.Name</td>
+                            <td>@pm.QuantityNeeded @pm.Material?.UnitOfMeasure</td>
+                            <td>@(pm.QuantityNeeded * Model.Quantity) @pm.Material?.UnitOfMeasure</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

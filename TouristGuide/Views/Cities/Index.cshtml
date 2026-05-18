@@ -1,0 +1,70 @@
+@model IEnumerable<TouristGuide.Models.City>
+@{
+    ViewData["Title"] = "Туристический путеводитель";
+}
+
+<div class="container py-4">
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold">
+            <i class="bi bi-compass"></i> Туристический путеводитель
+        </h1>
+        <p class="text-muted">Откройте для себя города России</p>
+    </div>
+
+    <form method="get" class="mb-4">
+        <div class="input-group input-group-lg" style="max-width:500px; margin:0 auto;">
+            <input type="text" name="search" class="form-control"
+                   placeholder="Поиск по названию города..."
+                   value="@ViewBag.Search" />
+            <button class="btn btn-primary" type="submit">
+                <i class="bi bi-search"></i> Найти
+            </button>
+            @if (!string.IsNullOrEmpty(ViewBag.Search as string))
+            {
+                <a href="/" class="btn btn-outline-secondary">Сбросить</a>
+            }
+        </div>
+    </form>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center">Города не найдены.</div>
+    }
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var city in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrEmpty(city.PhotoUrl))
+                    {
+                        <img src="@city.PhotoUrl" class="card-img-top" alt="@city.Name"
+                             style="height:200px; object-fit:cover;"
+                             onerror="this.style.display='none'" />
+                    }
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            @if (!string.IsNullOrEmpty(city.CoatOfArmsUrl))
+                            {
+                                <img src="@city.CoatOfArmsUrl" alt="Герб" height="40"
+                                     class="me-2" onerror="this.style.display='none'" />
+                            }
+                            <h5 class="card-title mb-0">@city.Name</h5>
+                        </div>
+                        <p class="text-muted small mb-1">
+                            <i class="bi bi-geo-alt"></i> @city.Region
+                        </p>
+                        <p class="text-muted small">
+                            <i class="bi bi-people"></i> Население: @city.Population.ToString("N0") чел.
+                        </p>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="/Cities/Details/@city.Id" class="btn btn-outline-primary btn-sm w-100">
+                            Подробнее →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,68 @@
+@model ProductionSystem.Models.Product
+@{
+    ViewData["Title"] = "Создать продукт";
+    var materials = (List<ProductionSystem.Models.Material>)ViewBag.Materials;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-plus-circle"></i> Новый продукт</h5>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Название</label>
+                            <input asp-for="Name" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Категория</label>
+                            <input asp-for="Category" class="form-control" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Описание</label>
+                            <textarea asp-for="Description" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Время пр-ва (мин/шт)</label>
+                            <input asp-for="ProductionTimePerUnit" class="form-control" type="number" min="1" />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Минимальный запас</label>
+                            <input asp-for="MinimalStock" class="form-control" type="number" min="0" />
+                        </div>
+                    </div>
+
+                    <h6>Необходимые материалы</h6>
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm">
+                            <thead><tr><th>Материал</th><th>Кол-во на ед.</th></tr></thead>
+                            <tbody>
+                                @for (int i = 0; i < materials.Count; i++)
+                                {
+                                    <tr>
+                                        <td>
+                                            <input type="hidden" name="materialIds" value="@materials[i].Id" />
+                                            @materials[i].Name (@materials[i].UnitOfMeasure)
+                                        </td>
+                                        <td>
+                                            <input type="number" name="quantities" class="form-control form-control-sm"
+                                                   step="0.01" min="0" value="0" style="width:100px" />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary">Сохранить</button>
+                        <a href="/Products" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,82 @@
+@model IEnumerable<ProductionSystem.Models.ProductionLine>
+@{
+    ViewData["Title"] = "Производственные линии";
+}
+
+<h2 class="mb-3"><i class="bi bi-diagram-3"></i> Производственные линии</h2>
+
+<div class="row row-cols-1 row-cols-md-3 g-3">
+    @foreach (var line in Model)
+    {
+        var isActive = line.Status == "Active";
+        var currentOrder = line.WorkOrders.FirstOrDefault();
+        <div class="col">
+            <div class="card shadow-sm h-100 border-@(isActive ? "success" : "secondary")">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>@line.Name</strong>
+                    @if (isActive)
+                    {
+                        <span class="badge bg-success"><i class="bi bi-play-fill"></i> Работает</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary"><i class="bi bi-stop-fill"></i> Остановлена</span>
+                    }
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <span class="text-muted small">Коэффициент эффективности:</span>
+                        <span class="badge bg-info text-dark ms-1">@line.EfficiencyFactor.ToString("F2")</span>
+                    </div>
+
+                    @if (currentOrder != null)
+                    {
+                        <div class="alert alert-info py-2 px-3 small mb-2">
+                            <strong>Текущий заказ:</strong> #@currentOrder.Id — @currentOrder.Product?.Name<br />
+                            <span>Кол-во: @currentOrder.Quantity шт.</span><br />
+                            <span>До: @currentOrder.EstimatedEndDate.ToString("dd.MM HH:mm")</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-muted small mb-2">Нет активного заказа</div>
+                    }
+
+                    <div class="mb-3">
+                        <label class="form-label small">Регулировка эффективности (0.5–2.0)</label>
+                        <form method="post" action="/Lines/SetEfficiency/@line.Id" class="d-flex gap-1">
+                            <input type="number" name="factor" class="form-control form-control-sm"
+                                   step="0.1" min="0.5" max="2.0"
+                                   value="@line.EfficiencyFactor.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)"
+                                   style="width:80px" />
+                            <button class="btn btn-sm btn-outline-primary">Применить</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="card-footer d-flex gap-2">
+                    @if (!isActive)
+                    {
+                        <form method="post" action="/Lines/SetStatus/@line.Id" class="flex-fill">
+                            <input type="hidden" name="status" value="Active" />
+                            <button class="btn btn-success btn-sm w-100">
+                                <i class="bi bi-play-fill"></i> Запустить
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form method="post" action="/Lines/SetStatus/@line.Id" class="flex-fill">
+                            <input type="hidden" name="status" value="Stopped" />
+                            <button class="btn btn-warning btn-sm w-100">
+                                <i class="bi bi-stop-fill"></i> Остановить
+                            </button>
+                        </form>
+                    }
+                    <a href="/Orders?status=InProgress" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-calendar3"></i> Расписание
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,22 @@
+# Служебные папки
+.claude/
+task/
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# База данных
+*.db
+*.db-shm
+*.db-wal
+
+# Окружение
+.env
+appsettings.Development.json
+
+# macOS
+.DS_Store

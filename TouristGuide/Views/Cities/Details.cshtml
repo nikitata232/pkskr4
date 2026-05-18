@@ -1,0 +1,95 @@
+@model TouristGuide.Models.City
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="container py-4">
+    <a href="/" class="btn btn-outline-secondary mb-3">
+        <i class="bi bi-arrow-left"></i> К списку городов
+    </a>
+
+    <div class="card shadow-sm mb-4">
+        @if (!string.IsNullOrEmpty(Model.PhotoUrl))
+        {
+            <img src="@Model.PhotoUrl" class="card-img-top" alt="@Model.Name"
+                 style="max-height:350px; object-fit:cover;"
+                 onerror="this.style.display='none'" />
+        }
+        <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+                @if (!string.IsNullOrEmpty(Model.CoatOfArmsUrl))
+                {
+                    <img src="@Model.CoatOfArmsUrl" alt="Герб" height="60"
+                         class="me-3" onerror="this.style.display='none'" />
+                }
+                <div>
+                    <h1 class="mb-0">@Model.Name</h1>
+                    <p class="text-muted mb-0">@Model.Region</p>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-auto">
+                    <span class="badge bg-primary fs-6">
+                        <i class="bi bi-people"></i> @Model.Population.ToString("N0") чел.
+                    </span>
+                </div>
+            </div>
+
+            <h5>История</h5>
+            <p class="text-justify">@Model.History</p>
+        </div>
+    </div>
+
+    <h3 class="mb-3">Достопримечательности</h3>
+
+    @if (!Model.Attractions.Any())
+    {
+        <div class="alert alert-info">Достопримечательности не добавлены.</div>
+    }
+
+    <div class="row row-cols-1 row-cols-md-2 g-3">
+        @foreach (var attr in Model.Attractions)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    @if (!string.IsNullOrEmpty(attr.PhotoUrl))
+                    {
+                        <img src="@attr.PhotoUrl" class="card-img-top" alt="@attr.Name"
+                             style="height:180px; object-fit:cover;"
+                             onerror="this.style.display='none'" />
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@attr.Name</h5>
+                        <p class="card-text text-muted small">
+                            @(attr.History.Length > 120 ? attr.History[..120] + "…" : attr.History)
+                        </p>
+                        @if (!string.IsNullOrEmpty(attr.WorkingHours))
+                        {
+                            <p class="small mb-1">
+                                <i class="bi bi-clock"></i> @attr.WorkingHours
+                            </p>
+                        }
+                        @if (attr.VisitCost.HasValue)
+                        {
+                            <p class="small mb-1">
+                                <i class="bi bi-ticket"></i> @attr.VisitCost ₽
+                            </p>
+                        }
+                        else
+                        {
+                            <p class="small mb-1 text-success">
+                                <i class="bi bi-ticket"></i> Вход свободный
+                            </p>
+                        }
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="/Attractions/Details/@attr.Id" class="btn btn-outline-primary btn-sm w-100">
+                            Подробнее →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

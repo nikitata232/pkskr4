@@ -1,0 +1,63 @@
+@model IEnumerable<ProductionSystem.Models.Product>
+@{
+    ViewData["Title"] = "Продукты";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-grid"></i> Продукты</h2>
+    <a href="/Products/Create" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg"></i> Добавить
+    </a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <input type="text" name="search" class="form-control form-control-sm"
+               placeholder="Поиск..." value="@ViewBag.Search" />
+    </div>
+    <div class="col-auto">
+        <select name="category" class="form-select form-select-sm">
+            <option value="">Все категории</option>
+            @foreach (var cat in (List<string>)ViewBag.Categories)
+            {
+                <option value="@cat" selected="@(ViewBag.Category == cat ? "selected" : null)">@cat</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-primary btn-sm">Найти</button>
+        <a href="/Products" class="btn btn-outline-secondary btn-sm">Сбросить</a>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Название</th>
+                    <th>Категория</th>
+                    <th>Время пр-ва (мин/шт)</th>
+                    <th>Мин. запас</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>@p.Name</td>
+                        <td><span class="badge bg-secondary">@p.Category</span></td>
+                        <td>@p.ProductionTimePerUnit</td>
+                        <td>@p.MinimalStock</td>
+                        <td>
+                            <a href="/Products/Edit/@p.Id" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,90 @@
+@model IEnumerable<ProductionSystem.Models.WorkOrder>
+@{
+    ViewData["Title"] = "Заказы";
+    var statusColors = new Dictionary<string, string>
+    {
+        ["Pending"] = "secondary",
+        ["InProgress"] = "primary",
+        ["Completed"] = "success",
+        ["Cancelled"] = "danger"
+    };
+    var statusLabels = new Dictionary<string, string>
+    {
+        ["Pending"] = "Ожидает",
+        ["InProgress"] = "В производстве",
+        ["Completed"] = "Завершён",
+        ["Cancelled"] = "Отменён"
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-clipboard-list"></i> Производственные заказы</h2>
+    <a href="/Orders/Create" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg"></i> Создать заказ
+    </a>
+</div>
+
+<div class="d-flex gap-2 mb-3 flex-wrap">
+    <a href="/Orders" class="btn btn-sm @(ViewBag.Status == null && !(bool)ViewBag.Today ? "btn-dark" : "btn-outline-dark")">Все</a>
+    <a href="/Orders?status=Pending" class="btn btn-sm @(ViewBag.Status == "Pending" ? "btn-secondary" : "btn-outline-secondary")">Ожидают</a>
+    <a href="/Orders?status=InProgress" class="btn btn-sm @(ViewBag.Status == "InProgress" ? "btn-primary" : "btn-outline-primary")">В работе</a>
+    <a href="/Orders?status=Completed" class="btn btn-sm @(ViewBag.Status == "Completed" ? "btn-success" : "btn-outline-success")">Завершённые</a>
+    <a href="/Orders?status=Cancelled" class="btn btn-sm @(ViewBag.Status == "Cancelled" ? "btn-danger" : "btn-outline-danger")">Отменённые</a>
+    <a href="/Orders?today=true" class="btn btn-sm @((bool)ViewBag.Today ? "btn-warning" : "btn-outline-warning")">Сегодня</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Продукт</th>
+                    <th>Кол-во</th>
+                    <th>Линия</th>
+                    <th>Статус</th>
+                    <th>Нач. дата</th>
+                    <th>Плановое завершение</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    var color = statusColors.GetValueOrDefault(o.Status, "secondary");
+                    var label = statusLabels.GetValueOrDefault(o.Status, o.Status);
+                    <tr>
+                        <td>@o.Id</td>
+                        <td>@o.Product?.Name</td>
+                        <td>@o.Quantity</td>
+                        <td>@(o.ProductionLine?.Name ?? "—")</td>
+                        <td><span class="badge bg-@color">@label</span></td>
+                        <td>@o.StartDate.ToString("dd.MM.yy HH:mm")</td>
+                        <td>@o.EstimatedEndDate.ToString("dd.MM.yy HH:mm")</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="/Orders/Details/@o.Id" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                @if (o.Status == "Pending")
+                                {
+                                    <form method="post" action="/Orders/Launch/@o.Id" style="display:inline">
+                                        <button class="btn btn-sm btn-success" title="Запустить">
+                                            <i class="bi bi-play-fill"></i>
+                                        </button>
+                                    </form>
+                                    <form method="post" action="/Orders/Cancel/@o.Id" style="display:inline">
+                                        <button class="btn btn-sm btn-danger" title="Отменить"
+                                                onclick="return confirm('Отменить заказ #@o.Id?')">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,53 @@
+@model TouristGuide.Models.Attraction
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="container py-4">
+    <a href="/Cities/Details/@Model.CityId" class="btn btn-outline-secondary mb-3">
+        <i class="bi bi-arrow-left"></i> К городу @Model.City?.Name
+    </a>
+
+    <div class="card shadow-sm">
+        @if (!string.IsNullOrEmpty(Model.PhotoUrl))
+        {
+            <img src="@Model.PhotoUrl" class="card-img-top" alt="@Model.Name"
+                 style="max-height:400px; object-fit:cover;"
+                 onerror="this.style.display='none'" />
+        }
+        <div class="card-body">
+            <h1 class="mb-1">@Model.Name</h1>
+            <p class="text-muted mb-3">
+                <i class="bi bi-geo-alt"></i> @Model.City?.Name
+            </p>
+
+            <div class="row g-3 mb-4">
+                @if (!string.IsNullOrEmpty(Model.WorkingHours))
+                {
+                    <div class="col-auto">
+                        <div class="border rounded p-2 text-center">
+                            <div class="text-muted small">Часы работы</div>
+                            <div class="fw-bold"><i class="bi bi-clock"></i> @Model.WorkingHours</div>
+                        </div>
+                    </div>
+                }
+                <div class="col-auto">
+                    <div class="border rounded p-2 text-center">
+                        <div class="text-muted small">Стоимость посещения</div>
+                        @if (Model.VisitCost.HasValue)
+                        {
+                            <div class="fw-bold text-primary">@Model.VisitCost ₽</div>
+                        }
+                        else
+                        {
+                            <div class="fw-bold text-success">Бесплатно</div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <h5>История</h5>
+            <p>@Model.History</p>
+        </div>
+    </div>
+</div>

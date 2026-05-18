@@ -1,0 +1,67 @@
+@model IEnumerable<ProductionSystem.Models.Material>
+@{
+    ViewData["Title"] = "Материалы";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-box-seam"></i> Материалы</h2>
+    <div class="d-flex gap-2">
+        <a href="/Materials?lowStock=@(!((bool)ViewBag.LowStock))" class="btn btn-outline-warning btn-sm">
+            @if ((bool)ViewBag.LowStock)
+            { <text><i class="bi bi-eye"></i> Показать все</text> }
+            else
+            { <text><i class="bi bi-exclamation-triangle"></i> Низкий запас</text> }
+        </a>
+        <a href="/Materials/Create" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg"></i> Добавить
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Название</th>
+                    <th>Количество</th>
+                    <th>Ед. измерения</th>
+                    <th>Мин. запас</th>
+                    <th>Пополнить</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model)
+                {
+                    <tr class="@(m.IsLowStock ? "table-danger" : "")">
+                        <td>
+                            @m.Name
+                            @if (m.IsLowStock)
+                            {
+                                <span class="badge bg-danger ms-1">Мало</span>
+                            }
+                        </td>
+                        <td class="@(m.IsLowStock ? "fw-bold text-danger" : "")">@m.Quantity</td>
+                        <td>@m.UnitOfMeasure</td>
+                        <td>@m.MinimalStock</td>
+                        <td>
+                            <form method="post" action="/Materials/Restock/@m.Id" class="d-flex gap-1">
+                                <input type="number" name="amount" class="form-control form-control-sm" style="width:90px"
+                                       min="1" value="10" step="1" />
+                                <button class="btn btn-sm btn-success">
+                                    <i class="bi bi-plus"></i> Пополнить
+                                </button>
+                            </form>
+                        </td>
+                        <td>
+                            <a href="/Materials/Edit/@m.Id" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
